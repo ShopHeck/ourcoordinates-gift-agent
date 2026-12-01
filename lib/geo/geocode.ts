@@ -11,7 +11,7 @@ export async function geocodePlace(query: string, opts: { fetchImpl?: Fetch; lim
   const limit = Math.min(opts.limit ?? MAX_CANDIDATES, MAX_CANDIDATES);
   const f = opts.fetchImpl ?? fetch;
   const key = process.env.GOOGLE_MAPS_API_KEY;
-  const results = key ? await googleTextSearch(q, key, f) : await nominatimSearch(q, f, limit);
+  const results = key ? await googleTextSearch(q, key, f) : await nominatimSearch(q, f, limit * 3);
   return dedupe(results).slice(0, limit);
 }
 
@@ -75,11 +75,23 @@ function nominatimHeaders() {
   return { "User-Agent": process.env.NOMINATIM_USER_AGENT ?? "ourcoordinates-gift-agent/0.1", "Accept-Language": "en" };
 }
 
-/** Drop near-duplicates (same spot within ~25 m). */
+/** Drop near-duplicates: the same spot within ~25 m, or the same name within ~400 m
+ * (OSM often maps one pier or bridge as several pieces). Keeps the first, highest-ranked hit. */
 export function dedupe(c: PlaceCandidate[]): PlaceCandidate[] {
   const out: PlaceCandidate[] = [];
   for (const p of c) {
-    if (!out.some((o) => Math.abs(o.lat - p.lat) < 0.00025 && Math.abs(o.lng - p.lng) < 0.00025)) out.push(p);
+    const dup = out.some((o) => {
+      const m = metersBetween(o, p);
+      return m < 25 || (o.name.trim().toLowerCase() === p.name.trim().toLowerCase() && m < 400);
+    });
+    if (!dup) out.push(p);
   }
   return out;
+}
+
+function metersBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
 }

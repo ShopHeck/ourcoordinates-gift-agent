@@ -7,5 +7,7 @@
 - [x] 6 Chat UI + map confirm (pins, drag)
 - [x] 7 SVG preview component
 - [x] 8 Checkout (Shopify cart / PayPal sandbox)
-- [ ] 9 Hooks: on-save run engraving tests; on spec change update tasks
-- [ ] 10 Deploy to Vercel; README, demo video, Kiro write-up, social post
+- [x] 9 Hooks: on-save run engraving tests; on-save run geo tests; on spec change update tasks
+- [x] 10a Deploy (Netlify; auto-deploys from main)
+- [x] 10b README
+- [ ] 10c Demo video (<3 min, YouTube), Kiro write-up, social post

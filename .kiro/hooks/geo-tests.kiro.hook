@@ -1,0 +1,1 @@
+{"name":"Run geo tests on save","when":{"type":"fileEdited","patterns":["lib/geo/**/*.ts"]},"then":{"type":"askAgent","prompt":"Run `npx vitest run tests/geo` and fix any failures, keeping R1 (up to 3 distinct real candidates, never invented coordinates)."}}
