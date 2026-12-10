@@ -111,7 +111,7 @@ export default function Home() {
                 {product!.variants.map((v) => <option key={v.id} value={v.id}>{v.title} · ${v.price}</option>)}
               </select>
             )}
-            <form method="POST" action={`${STORE}/cart/add`} style={{ marginTop: 10 }}>
+            <form method="POST" action={`${STORE}/cart/add`} target="_top" style={{ marginTop: 10 }}>
               {variant && cartAddFields(variant.id, live.props).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
               <button disabled={!live.fit.ok} style={{ width: "100%", padding: 12, borderRadius: 10, border: 0,
                 background: live.fit.ok ? "#222" : "#ccc", color: "#fff", fontWeight: 600 }}>Checkout on OurCoordinates</button>

@@ -9,6 +9,7 @@ export function lineItemProperties(p: Product, lines: string[], place: { name: s
   else p.fields.forEach((f, i) => { if (lines[i]) props[f] = lines[i]; });
   props["_Exact Decimal Coordinates"] = `${place.lat.toFixed(6)}, ${place.lng.toFixed(6)}`;
   props["_Place Searched"] = place.name;
+  props["_Source"] = "Gift Agent";
   props["_Verify on Map"] = `https://www.google.com/maps/search/?api=1&query=${place.lat.toFixed(6)},${place.lng.toFixed(6)}`;
   return props;
 }

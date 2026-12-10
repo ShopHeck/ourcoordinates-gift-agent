@@ -7,7 +7,7 @@ export async function createMessage(body: Record<string, unknown>, fetchImpl: ty
   const r = await fetchImpl("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 1024, ...body }),
+    body: JSON.stringify({ model: MODEL, max_tokens: 700, ...body }),
   });
   if (!r.ok) throw new Error(`Anthropic ${r.status}: ${await r.text()}`);
   return r.json() as Promise<any>;

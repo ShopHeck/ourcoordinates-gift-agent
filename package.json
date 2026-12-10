@@ -10,6 +10,7 @@
     "test:engraving": "vitest run tests/engraving"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.13",
     "leaflet": "^1.9.4",
     "next": "^16.0.0",
     "react": "^19.0.0",
