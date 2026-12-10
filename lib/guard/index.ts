@@ -13,12 +13,15 @@ export const LIMITS = {
 };
 
 const mem = new Map<string, number>();
+// Never let the usage store stall a shopper's chat: give it 1.5 s, then fall back to memory.
+const within = <T,>(p: Promise<T>, ms = 1500) =>
+  Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("blobs timeout")), ms))]);
 async function kv() {
   try {
-    const s = getStore({ name: "gift-agent-usage", consistency: "strong" });
+    const s = getStore("gift-agent-usage");
     return {
-      get: async (k: string) => { try { return Number((await s.get(k)) ?? 0); } catch { return mem.get(k) ?? 0; } },
-      set: async (k: string, v: number) => { mem.set(k, v); try { await s.set(k, String(v)); } catch {} },
+      get: async (k: string) => { try { return Number((await within(s.get(k))) ?? 0); } catch { return mem.get(k) ?? 0; } },
+      set: async (k: string, v: number) => { mem.set(k, v); try { await within(s.set(k, String(v))); } catch {} },
     };
   } catch {
     return { get: async (k: string) => mem.get(k) ?? 0, set: async (k: string, v: number) => { mem.set(k, v); } };
